@@ -1,0 +1,382 @@
+/* GLOBAL --------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #0f9e1d;
+  color: #222;
+}
+
+/* HEADER & FOOTER ----------------------------------------- */
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 50;
+  background: rgba(15, 158, 29, 0.97);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 30px;
+}
+
+header h1 {
+  font-size: 1.4rem;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 12px;
+  font-weight: 500;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+footer {
+  background: #0f9e1d;
+  color: white;
+  text-align: center;
+  padding: 12px 0;
+  font-size: 0.9rem;
+}
+
+/* HERO: full‑screen video ---------------------------------- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 60px; /* space for fixed header */
+}
+
+.background-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.hero-text {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 650px;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 28px 34px;
+  border-radius: 18px;
+  color: #072b07;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  animation: fadeUp 1s ease-out;
+}
+
+.hero-text h2 {
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+}
+
+.hero-text p {
+  font-size: 1rem;
+}
+
+.hero-text button {
+  margin-top: 18px;
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #00c853, #aeea00);
+  color: #041406;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.hero-text button:hover {
+  transform: translateY(-1px);
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  color: #fff;
+  font-size: 0.9rem;
+  animation: bounce 1.3s infinite;
+}
+
+/* SWIGGY‑STYLE PANELS ------------------------------------- */
+.panel {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  color: #fff;
+  background-attachment: fixed;
+  background-size: cover;
+  background-position: center;
+  padding: 0 10%;
+}
+
+.panel-about {
+  background-image: url("images/agri.webp");
+}
+
+.panel-contact {
+  background-image: url("images/contact.webp");
+}
+
+.panel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.7),
+    rgba(0, 0, 0, 0.4)
+  );
+}
+
+.panel-content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+}
+
+/* slide-up text effect */
+.slide-up {
+  transform: translateY(40px);
+  opacity: 0;
+  transition: all 0.8s ease-out;
+}
+
+.slide-up.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.panel-content h2 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.panel-content p {
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+}
+
+/* LOGIN MODAL --------------------------------------------- */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.login-card {
+  background: #fdfdfd;
+  margin: 3% auto;
+  border-radius: 16px;
+  width: min(850px, 95%);
+  min-height: 380px;
+  display: flex;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  animation: scaleIn 0.25s ease-out;
+  position: relative;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  cursor: pointer;
+  font-size: 22px;
+  color: #555;
+  z-index: 3;
+}
+
+.login-left,
+.login-right {
+  padding: 26px 28px;
+  flex: 1;
+}
+
+.login-right {
+  background: linear-gradient(135deg, #0f9e1d, #8bc34a);
+  color: #fff;
+}
+
+.login-right h3 {
+  margin-bottom: 12px;
+}
+
+.login-right ul {
+  list-style: none;
+}
+
+.login-right li {
+  margin-bottom: 8px;
+}
+
+/* role tabs */
+.role-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.role-tab {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 999px;
+  border: 1px solid #d0d0d0;
+  background: #fafafa;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.role-tab.active {
+  background: #0f9e1d;
+  color: #fff;
+  border-color: #0f9e1d;
+}
+
+.input-group {
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+.input-group label {
+  font-size: 0.85rem;
+}
+
+.input-group input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #c5c5c5;
+}
+
+.login-extra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  margin: 8px 0 14px;
+}
+
+.login-extra a {
+  color: #0f9e1d;
+  text-decoration: none;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #0f9e1d, #7cb342);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.05);
+}
+
+.login-message {
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+/* ANIMATIONS ---------------------------------------------- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: translate(-50%, 0);
+  }
+  50% {
+    transform: translate(-50%, -6px);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* RESPONSIVE ---------------------------------------------- */
+@media (max-width: 768px) {
+  header {
+    padding: 10px 14px;
+  }
+
+  nav a {
+    margin: 0 6px;
+    font-size: 0.78rem;
+  }
+
+  .hero-text h2 {
+    font-size: 1.6rem;
+  }
+
+  .panel {
+    padding: 0 6%;
+  }
+
+  .login-card {
+    flex-direction: column;
+  }
+
+  .login-right {
+    order: -1;
+    text-align: center;
+  }
+}

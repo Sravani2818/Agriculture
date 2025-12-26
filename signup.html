@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up - AgriConnect</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="logo.jpeg" />
+
+  <style>
+    /* PAGE LAYOUT: header at top, footer at bottom */
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background: #e8ffe8;
+    }
+
+    /* fixed header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 50;
+      background: rgba(15, 158, 29, 0.97);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 30px;
+      box-sizing: border-box;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin: 0 12px;
+      font-weight: 500;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    /* main area that grows between header and footer */
+    .wrapper {
+      flex: 1;
+      margin-top: 60px; /* height of header */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(#0f9e1d, #a5ffb0);
+    }
+
+    .signup-box {
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.18);
+      max-width: 360px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .signup-box h2 {
+      margin-bottom: 10px;
+    }
+
+    .signup-box input,
+    .signup-box select {
+      width: 100%;
+      margin: 8px 0;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #4b66ef;
+    }
+
+    .signup-box button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      background: #0f9e1d;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .signup-box button:hover {
+      filter: brightness(1.05);
+    }
+
+    .signup-box a {
+      color: #0f9e1d;
+      text-decoration: none;
+    }
+
+    #suMsg {
+      margin-top: 6px;
+      font-size: 0.85rem;
+    }
+
+    /* footer sticks to bottom; no white gap */
+    footer {
+      background: #0f9e1d;
+      color: white;
+      text-align: center;
+      padding: 12px 0;
+      font-size: 0.9rem;
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌾 AgriConnect</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="index.html#home">Login</a>
+    </nav>
+  </header>
+
+  <div class="wrapper">
+    <div class="signup-box">
+      <h2>Create Account</h2>
+
+      <select id="suRole">
+        <option value="farmer">Farmer</option>
+        <option value="buyer">Buyer</option>
+      </select>
+
+      <input type="text" id="suName" placeholder="Username" />
+      <input type="password" id="suPass" placeholder="Password" />
+
+      <button onclick="signup()">Sign Up</button>
+
+      <p id="suMsg"></p>
+
+      <p>Already have an account? <a href="index.html#home">Login</a></p>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 AgriConnect | Empowering Rural Entrepreneurs</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    function signup() {
+      const role = document.getElementById("suRole").value;
+      const username = document.getElementById("suName").value.trim();
+      const password = document.getElementById("suPass").value.trim();
+      const msg = document.getElementById("suMsg");
+
+      if (!username || !password) {
+        msg.textContent = "Please fill all fields.";
+        msg.style.color = "red";
+        return;
+      }
+
+      const users = getUsers();
+      if (users.some((u) => u.username === username && u.role === role)) {
+        msg.textContent = "User already exists with this role.";
+        msg.style.color = "red";
+        return;
+      }
+
+      users.push({ username, password, role });
+      setUsers(users);
+
+      msg.textContent = "Account created! Redirecting to login...";
+      msg.style.color = "green";
+
+      setTimeout(() => {
+        window.location.href = "index.html#home";
+      }, 1200);
+    }
+  </script>
+</body>
+</html>

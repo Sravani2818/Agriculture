@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriConnect - Empowering Farmers</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="logo.jpeg" />
+</head>
+<body>
+  <header>
+    <h1>🌾 AgriConnect</h1>
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="javascript:void(0)" onclick="showLogin()">Login</a>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <section id="home" class="hero">
+    <video autoplay muted loop playsinline class="background-video">
+      <source src="background.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-text glass">
+      <h2>Support Farmers. Grow Together.</h2>
+      <p>Order fresh produce directly from verified farmers. Fair prices, transparent trade, and zero middlemen.</p>
+      <button onclick="showLogin()">Get Started</button>
+    </div>
+    <div class="scroll-hint">Scroll to explore ↓</div>
+  </section>
+
+  <!-- ABOUT (agri.webp) -->
+  <section id="about" class="panel panel-about">
+    <div class="panel-overlay"></div>
+    <div class="panel-content slide-up visible">
+      <h2>About AgriConnect</h2>
+      <p>AgriConnect is a rural commerce platform that connects farmers with buyers such as households, kirana stores, and restaurants.</p>
+      <p>Farmers list their harvest, set prices, and receive digital payments, while buyers place bulk or small orders with real‑time tracking.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT (contact.webp) -->
+  <section id="contact" class="panel panel-contact">
+    <div class="panel-overlay"></div>
+    <div class="panel-content slide-up visible">
+      <h2>Contact Us</h2>
+      <p>Email: support@agriconnect.com</p>
+      <p>Phone: +91‑98765‑43210</p>
+      <p>Address: AgriConnect Rural Innovation Hub, Andhra Pradesh, India.</p>
+    </div>
+  </section>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content login-card">
+      <span class="close" onclick="closeLogin()">&times;</span>
+
+      <div class="login-left">
+        <h2>Welcome back 👋</h2>
+        <p>Login to manage crops, place orders, or monitor the marketplace.</p>
+
+        <div class="role-tabs">
+          <button class="role-tab active" data-role="farmer">Farmer</button>
+          <button class="role-tab" data-role="buyer">Buyer</button>
+          <button class="role-tab" data-role="admin">Admin</button>
+        </div>
+
+        <form onsubmit="event.preventDefault(); login();">
+          <input type="hidden" id="role" value="farmer" />
+
+          <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="Enter username" />
+          </div>
+
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter password" />
+          </div>
+
+          <div class="login-extra">
+            <label><input type="checkbox" /> Remember me</label>
+            <a href="#">Forgot password?</a>
+          </div>
+
+          <button class="primary-btn" type="submit">Login</button>
+        </form>
+
+        <p id="message" class="login-message"></p>
+
+        <p class="signup-text">
+          New to AgriConnect?
+          <a href="signup.html" onclick="closeLogin()">Create an account</a>
+        </p>
+      </div>
+
+      <div class="login-right">
+        <h3>Why use AgriConnect?</h3>
+        <ul>
+          <li>Sell harvest directly to trusted buyers.</li>
+          <li>Get doorstep delivery of farm‑fresh produce.</li>
+          <li>Transparent prices with secure digital payments.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 AgriConnect | Empowering Rural Entrepreneurs</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // optional: smooth slide-up on scroll (kept simple)
+    const slideElems = document.querySelectorAll(".slide-up");
+    if (slideElems.length) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.25 }
+      );
+      slideElems.forEach((el) => observer.observe(el));
+    }
+  </script>
+</body>
+</html>

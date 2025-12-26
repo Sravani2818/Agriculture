@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buyer Dashboard - AgriConnect</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999}
+    .modal-content{background:#fff;margin:7% auto;padding:20px 24px;border-radius:10px;width:90%;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,0.3);position:relative}
+    .modal-content input,.modal-content select{width:100%;margin:6px 0;padding:8px;border-radius:6px;border:1px solid #c5c5c5}
+    .modal-content .close{position:absolute;top:8px;right:12px;cursor:pointer;font-size:20px;color:#555}
+    .notif-badge{background:red;color:#fff;border-radius:999px;padding:2px 8px;font-size:0.75rem;margin-left:6px}
+  </style>
+</head>
+<body onload="initBuyer()">
+  <div class="topbar">
+    <h1>Buyer Dashboard</h1>
+    <div>
+      <button class="action-btn secondary" onclick="openBuyerNotifications()">Notifications<span id="buyerNotifCount" class="notif-badge" style="display:none;">0</span></button>
+      <span id="buyerName" style="margin-left:8px;"></span>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="dashboard-container">
+    <div class="cards">
+      <div class="card">
+        <h3>Open Orders</h3>
+        <p id="buyerOpenOrders">0</p>
+      </div>
+      <div class="card">
+        <h3>Total Spent</h3>
+        <p>₹ 35,000</p>
+      </div>
+      <div class="card">
+        <h3>Favourite Farmers</h3>
+        <p>4</p>
+      </div>
+    </div>
+
+    <div class="table-section">
+      <h2>Available Listings</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Farmer</th>
+            <th>Product</th>
+            <th>Qty (kg)</th>
+            <th>Price / kg (₹)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="listingsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="table-section">
+      <h2>My Orders</h2>
+      <button class="action-btn primary" id="addOrderBtn">+ Add Order</button>
+      <br /><br />
+      <table>
+        <thead>
+          <tr>
+            <th>Farmer</th>
+            <th>Location</th>
+            <th>Product</th>
+            <th>Quantity (kg)</th>
+            <th>Amount (₹)</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- order form modal -->
+  <div id="orderModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeOrderModal">&times;</span>
+      <h3 id="orderFormTitle">Add Order</h3>
+
+      <input type="hidden" id="orderIndex" />
+
+      <input type="text" id="ordFarmer" placeholder="Farmer name" />
+      <input type="text" id="ordLocation" placeholder="Your location / village" />
+      <input type="text" id="ordProduct" placeholder="Product" />
+      <input type="number" id="ordQty" placeholder="Quantity (kg)" />
+      <input type="number" id="ordAmount" placeholder="Amount (₹)" />
+      <select id="ordStatus">
+        <option value="Requested">Requested</option>
+        <option value="Confirmed">Confirmed</option>
+        <option value="Shipped">Shipped</option>
+        <option value="Delivered">Delivered</option>
+      </select>
+
+      <br /><br />
+      <button class="action-btn primary" id="saveOrderBtn">Save</button>
+    </div>
+  </div>
+
+  <!-- notifications modal -->
+  <div id="buyerNotifModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeBuyerNotifications()">&times;</span>
+      <h3>Notifications</h3>
+      <ul id="buyerNotifList"></ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    let buyerUser;
+    let buyerOrders = [];
+
+    function initBuyer() {
+      buyerUser = requireLogin(["buyer"]);
+      if (!buyerUser) return;
+      document.getElementById("buyerName").textContent = "Hello, " + buyerUser.username;
+
+      // ensure at least one order for demo
+      if (getBuyerOrders(buyerUser.username).length === 0) {
+        const all = getAllOrders();
+        all.push({
+          id: Date.now(),
+          farmer: "Raju",
+          buyer: buyerUser.username,
+          location: "Hyderabad",
+          product: "Tomato",
+          qty: 60,
+          amount: 1200,
+          status: "Shipped"
+        });
+        saveAllOrders(all);
+      }
+
+      buyerOrders = getBuyerOrders(buyerUser.username);
+
+      document.getElementById("addOrderBtn").onclick = openOrderForm;
+      document.getElementById("closeOrderModal").onclick = closeOrderForm;
+      document.getElementById("saveOrderBtn").onclick = saveOrder;
+
+      window.addEventListener("click", (e) => {
+        const m1 = document.getElementById("orderModal");
+        const m2 = document.getElementById("buyerNotifModal");
+        if (e.target === m1) m1.style.display = "none";
+        if (e.target === m2) m2.style.display = "none";
+      });
+
+      renderListings();
+      renderOrders();
+      updateBuyerNotifications();
+    }
+
+    function renderListings() {
+      const products = getAllProducts().filter(p => p.status === "Listed");
+      const tbody = document.getElementById("listingsBody");
+      tbody.innerHTML = "";
+      products.forEach((p) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.farmer}</td>
+          <td>${p.name}</td>
+          <td>${p.qty}</td>
+          <td>${p.price}</td>
+          <td><button class="action-btn primary" onclick="openOrderFormFromListing('${p.farmer}','${p.name}',${p.qty},${p.price})">Order</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderOrders() {
+      buyerOrders = getBuyerOrders(buyerUser.username);
+      const tbody = document.getElementById("ordersBody");
+      tbody.innerHTML = "";
+      buyerOrders.forEach((o, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${o.farmer}</td>
+          <td>${o.location}</td>
+          <td>${o.product}</td>
+          <td>${o.qty}</td>
+          <td>${o.amount}</td>
+          <td>${o.status}</td>
+          <td>
+            <button class="action-btn secondary" onclick="editOrder(${index})">Edit</button>
+            <button class="action-btn" onclick="deleteOrder(${index})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const openCount = buyerOrders.filter(o => o.status !== "Delivered").length;
+      document.getElementById("buyerOpenOrders").textContent = openCount;
+    }
+
+    function openOrderForm() {
+      document.getElementById("orderFormTitle").textContent = "Add Order";
+      document.getElementById("orderIndex").value = "";
+      document.getElementById("ordFarmer").value = "";
+      document.getElementById("ordLocation").value = "";
+      document.getElementById("ordProduct").value = "";
+      document.getElementById("ordQty").value = "";
+      document.getElementById("ordAmount").value = "";
+      document.getElementById("ordStatus").value = "Requested";
+      document.getElementById("orderModal").style.display = "block";
+    }
+
+    function openOrderFormFromListing(farmer, product, maxQty, pricePerKg) {
+      openOrderForm();
+      document.getElementById("ordFarmer").value = farmer;
+      document.getElementById("ordProduct").value = product;
+      document.getElementById("ordQty").value = 50;
+      document.getElementById("ordAmount").value = 50 * pricePerKg;
+    }
+
+    function closeOrderForm() {
+      document.getElementById("orderModal").style.display = "none";
+    }
+
+    function editOrder(index) {
+      const o = buyerOrders[index];
+      document.getElementById("orderFormTitle").textContent = "Edit Order";
+      document.getElementById("orderIndex").value = index;
+      document.getElementById("ordFarmer").value = o.farmer;
+      document.getElementById("ordLocation").value = o.location;
+      document.getElementById("ordProduct").value = o.product;
+      document.getElementById("ordQty").value = o.qty;
+      document.getElementById("ordAmount").value = o.amount;
+      document.getElementById("ordStatus").value = o.status;
+      document.getElementById("orderModal").style.display = "block";
+    }
+
+    function deleteOrder(index) {
+      if (!confirm("Delete this order?")) return;
+      const all = getAllOrders().filter(o => !(o.buyer === buyerUser.username && getBuyerOrders(buyerUser.username)[index].id === o.id));
+      saveAllOrders(all);
+      renderOrders();
+    }
+
+    function saveOrder() {
+      const farmer = document.getElementById("ordFarmer").value.trim();
+      const location = document.getElementById("ordLocation").value.trim();
+      const product = document.getElementById("ordProduct").value.trim();
+      const qty = parseFloat(document.getElementById("ordQty").value);
+      const amount = parseFloat(document.getElementById("ordAmount").value);
+      const status = document.getElementById("ordStatus").value;
+      const idx = document.getElementById("orderIndex").value;
+
+      if (!farmer || !location || !product || isNaN(qty) || isNaN(amount)) {
+        alert("Please fill all fields (including location).");
+        return;
+      }
+
+      const all = getAllOrders().filter(o => o.buyer !== buyerUser.username);
+      if (idx === "") {
+        const id = Date.now();
+        buyerOrders.push({ id, farmer, buyer: buyerUser.username, location, product, qty, amount, status: "Requested" });
+        pushNotification(farmer, `${buyerUser.username} placed a new order for ${product}.`);
+        alert("Order placed! Farmer will be notified.");
+      } else {
+        const existingId = buyerOrders[idx].id;
+        buyerOrders[idx] = { id: existingId, farmer, buyer: buyerUser.username, location, product, qty, amount, status };
+      }
+      saveAllOrders(all.concat(buyerOrders));
+      closeOrderForm();
+      renderOrders();
+    }
+
+    // notifications
+    function updateBuyerNotifications() {
+      const list = getUserNotifications(buyerUser.username);
+      const unread = list.filter(n => !n.read).length;
+      const badge = document.getElementById("buyerNotifCount");
+      if (unread > 0) {
+        badge.style.display = "inline-block";
+        badge.textContent = unread;
+      } else {
+        badge.style.display = "none";
+      }
+    }
+    function openBuyerNotifications() {
+      const ul = document.getElementById("buyerNotifList");
+      ul.innerHTML = "";
+      const list = getUserNotifications(buyerUser.username);
+      list.slice().reverse().forEach((n) => {
+        const li = document.createElement("li");
+        li.textContent = n.message;
+        if (!n.read) li.style.fontWeight = "600";
+        ul.appendChild(li);
+        markNotificationRead(n.id);
+      });
+      updateBuyerNotifications();
+      document.getElementById("buyerNotifModal").style.display = "block";
+    }
+    function closeBuyerNotifications() {
+      document.getElementById("buyerNotifModal").style.display = "none";
+    }
+  </script>
+</body>
+</html>

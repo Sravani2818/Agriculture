@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - AgriConnect</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body onload="initAdmin()">
+  <div class="topbar">
+    <h1>Admin Dashboard</h1>
+    <div>
+      <span id="adminName"></span>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="dashboard-container">
+    <div class="cards">
+      <div class="card">
+        <h3>Total Farmers</h3>
+        <p id="totalFarmers">0</p>
+      </div>
+      <div class="card">
+        <h3>Total Buyers</h3>
+        <p id="totalBuyers">0</p>
+      </div>
+      <div class="card">
+        <h3>Active Listings</h3>
+        <p>12</p>
+      </div>
+    </div>
+
+    <div class="table-section">
+      <h2>Registered Users</h2>
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    function initAdmin() {
+      const user = requireLogin(["admin"]);
+      if (!user) return;
+      document.getElementById("adminName").textContent = "Hello, " + user.username;
+
+      const users = JSON.parse(localStorage.getItem("agriUsers") || "[]");
+      const tbody = document.querySelector("#usersTable tbody");
+      tbody.innerHTML = "";
+      let farmers = 0,
+        buyers = 0;
+
+      users.forEach((u) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${u.username}</td><td>${u.role}</td>`;
+        tbody.appendChild(tr);
+        if (u.role === "farmer") farmers++;
+        if (u.role === "buyer") buyers++;
+      });
+
+      document.getElementById("totalFarmers").textContent = farmers;
+      document.getElementById("totalBuyers").textContent = buyers;
+    }
+  </script>
+</body>
+</html>
